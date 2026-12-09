@@ -90,7 +90,8 @@ class TestPluginPackaging(unittest.TestCase):
         # other AI model writes the answers.
         readme = (DIRECTORY_PLUGIN / "README.md").read_text()
         for item in ("publicly available sources", "legitimate interests",
-                     "support@voygr.tech", "privacy-policy", "Gemini", "run by Google"):
+                     "support@voygr.tech", "privacy-policy", "third-party AI models",
+                     "currently run by"):
             with self.subTest(item=item):
                 self.assertIn(item, readme)
 

@@ -59,8 +59,8 @@ recall copies that customers have already exported. See the
 ## AI models
 
 When you fill fields, VOYGR sends the place and your field request to
-Google's Gemini models, run by Google, and they write the answers from the
-sources VOYGR finds.
+third-party AI models, which write the answers from the sources VOYGR finds.
+These models are currently run by Google.
 
 ## Other clients
 
