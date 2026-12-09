@@ -6,11 +6,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MCP_URL = "https://api.voygr.tech/places/mcp"
+# The folder submitted to the Claude plugin directory. It must hold only the
+# file types the directory accepts from unverified organizations.
+DIRECTORY_PLUGIN = ROOT / "plugins/prospecting"
+DIRECTORY_ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml",
+                              ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+DIRECTORY_REFUSED_NAMES = {"claude.md", "claude.local.md", "agents.md"}
+TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml"}
+
+
+def section(text, heading):
+    """Return the body of a `## ` section, up to the next `## ` heading."""
+    text = text.replace("\r\n", "\n")
+    assert heading + "\n" in text, f"missing section {heading!r}"
+    body = text.split(heading + "\n", 1)[1]
+    match = re.search(r"^## ", body, re.MULTILINE)
+    return body[:match.start()] if match else body
 
 
 class TestPluginPackaging(unittest.TestCase):
     def test_claude_and_codex_connect_to_places_mcp(self):
-        for manifest in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+        for manifest in ("plugins/prospecting/.claude-plugin/plugin.json",
+                         ".codex-plugin/plugin.json"):
             with self.subTest(manifest=manifest):
                 data = json.loads((ROOT / manifest).read_text())
                 self.assertEqual(data["mcpServers"],
@@ -18,7 +35,7 @@ class TestPluginPackaging(unittest.TestCase):
 
     def test_package_versions_match(self):
         manifests = (
-            ".claude-plugin/plugin.json",
+            "plugins/prospecting/.claude-plugin/plugin.json",
             ".codex-plugin/plugin.json",
             ".claude-plugin/marketplace.json",
             "server.json",
@@ -28,10 +45,60 @@ class TestPluginPackaging(unittest.TestCase):
             data = json.loads((ROOT / manifest).read_text())
             versions.append(data["plugins"][0]["version"] if "plugins" in data else data["version"])
         self.assertEqual(len(set(versions)), 1)
-        skill = (ROOT / "skills/prospecting/SKILL.md").read_text()
-        skill_version = re.search(r'^  version: "([^"]+)"$', skill, re.MULTILINE)
-        self.assertIsNotNone(skill_version)
-        self.assertEqual(skill_version.group(1), versions[0])
+        for skill_path in ("skills/prospecting/SKILL.md",
+                           "plugins/prospecting/skills/prospecting/SKILL.md"):
+            with self.subTest(skill=skill_path):
+                skill = (ROOT / skill_path).read_text()
+                skill_version = re.search(r'^  version: "([^"]+)"$', skill, re.MULTILINE)
+                self.assertIsNotNone(skill_version)
+                self.assertEqual(skill_version.group(1), versions[0])
+
+    def test_marketplace_installs_directory_plugin(self):
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        self.assertEqual(marketplace["plugins"][0]["source"], "./plugins/prospecting")
+        manifest = json.loads(
+            (DIRECTORY_PLUGIN / ".claude-plugin/plugin.json").read_text())
+        self.assertEqual(manifest["skills"], ["./skills/prospecting"])
+        self.assertTrue((DIRECTORY_PLUGIN / manifest["icon"]).is_file())
+
+    def test_icon_copies_match(self):
+        self.assertEqual((ROOT / "assets/icon.png").read_bytes(),
+                         (DIRECTORY_PLUGIN / "assets/icon.png").read_bytes())
+
+    def test_directory_plugin_has_only_allowed_files(self):
+        files = [p for p in DIRECTORY_PLUGIN.rglob("*") if p.is_file()]
+        self.assertTrue(files)
+        for path in files:
+            rel = path.relative_to(DIRECTORY_PLUGIN)
+            with self.subTest(path=str(rel)):
+                self.assertIn(path.suffix.lower(), DIRECTORY_ALLOWED_SUFFIXES)
+                self.assertNotIn(path.name.lower(), DIRECTORY_REFUSED_NAMES)
+                self.assertNotIn(".claude/rules", rel.as_posix())
+
+    def test_directory_plugin_reads_no_local_credentials(self):
+        # The directory refuses plugins that read keys from the user's machine;
+        # this plugin authenticates through MCP browser sign-in only.
+        pattern = re.compile(r"VOYGR_API_KEY|PLACECALL_API_KEY|X-API-Key|\$[A-Z_]{3,}|\bexport\s+[A-Z_]+=")
+        for path in DIRECTORY_PLUGIN.rglob("*"):
+            if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
+                with self.subTest(path=str(path.relative_to(DIRECTORY_PLUGIN))):
+                    self.assertIsNone(pattern.search(path.read_text()))
+
+    def test_directory_skill_matches_root_mcp_workflow(self):
+        root = (ROOT / "skills/prospecting/SKILL.md").read_text()
+        plugin = (DIRECTORY_PLUGIN / "skills/prospecting/SKILL.md").read_text()
+        root_steps = section(root, "## Connected plugin: MCP tools")
+        root_steps = root_steps[root_steps.index("1. Use `places_areas`"):]
+        self.assertEqual(section(plugin, "## Workflow").strip(), root_steps.strip())
+        # The intro differs: the root skill points at its API-key money rules.
+        shortlist = "## Qualified prospect shortlist"
+        first_step = "1. Ask for the geography"
+        self.assertEqual(section(plugin, shortlist).split(first_step, 1)[1],
+                         section(root, shortlist).split(first_step, 1)[1])
+        for field in ("name", "description"):
+            with self.subTest(field=field):
+                line = re.compile(rf"^{field}: .*$", re.MULTILINE)
+                self.assertEqual(line.search(plugin).group(0), line.search(root).group(0))
 
     def test_install_instructions_include_plugin_and_browser_login(self):
         readme = (ROOT / "README.md").read_text()
