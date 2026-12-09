@@ -84,6 +84,16 @@ class TestPluginPackaging(unittest.TestCase):
                 with self.subTest(path=str(path.relative_to(DIRECTORY_PLUGIN))):
                     self.assertIsNone(pattern.search(path.read_text()))
 
+    def test_directory_readme_states_data_and_model_disclosures(self):
+        # The directory refuses listings that return named people's contacts
+        # without sources, legal basis and opt-out, or that do not say which
+        # other AI model writes the answers.
+        readme = (DIRECTORY_PLUGIN / "README.md").read_text()
+        for item in ("publicly available sources", "legitimate interests",
+                     "support@voygr.tech", "privacy-policy", "Gemini", "run by Google"):
+            with self.subTest(item=item):
+                self.assertIn(item, readme)
+
     def test_directory_skill_matches_root_mcp_workflow(self):
         root = (ROOT / "skills/prospecting/SKILL.md").read_text()
         plugin = (DIRECTORY_PLUGIN / "skills/prospecting/SKILL.md").read_text()
