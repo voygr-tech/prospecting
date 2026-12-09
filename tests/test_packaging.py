@@ -89,7 +89,7 @@ class TestPluginPackaging(unittest.TestCase):
         # without sources, legal basis and opt-out, or that do not say which
         # other AI model writes the answers.
         readme = (DIRECTORY_PLUGIN / "README.md").read_text()
-        for item in ("publicly available sources", "legitimate interests",
+        for item in ("publicly available sources", "legitimate interest",
                      "support@voygr.tech", "privacy-policy", "third-party AI models",
                      "currently run by"):
             with self.subTest(item=item):

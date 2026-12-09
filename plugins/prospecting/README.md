@@ -46,8 +46,8 @@ public business registries and other public web pages. It also comes from
 phone calls VOYGR places to the business itself and, where applicable, from
 third-party data providers.
 
-VOYGR processes this information on the basis of its legitimate interests,
-and those of its customers, in business-to-business prospecting.
+VOYGR relies on its legitimate interest in providing business-to-business
+prospecting services, and holds only people's professional details.
 
 A business owner or key person can ask VOYGR to stop returning their details
 by emailing support@voygr.tech. After verifying the request, VOYGR removes
