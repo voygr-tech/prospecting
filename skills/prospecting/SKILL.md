@@ -4,7 +4,7 @@ description: Use when finding US local businesses by city or category, building 
 license: MIT
 compatibility: Uses Prospecting MCP tools with browser sign-in when connected. Otherwise needs curl and outbound HTTPS to api.voygr.tech; CSV import posts the file to a presigned upload URL. Send VOYGR_API_KEY only to api.voygr.tech. US places only.
 metadata:
-  version: "0.2.3"
+  version: "0.2.4"
   author: voygr-tech
   openclaw:
     primaryEnv: VOYGR_API_KEY
@@ -25,8 +25,8 @@ below before the first request.
 ## Connected plugin: MCP tools
 
 The Claude Code and Codex plugins connect `https://api.voygr.tech/places/mcp`.
-Sign in once in a browser (Claude Code: `/mcp`, select `prospecting`; Codex:
-`codex mcp login prospecting`). If the `places_*` tools are available, use
+Sign in once in a browser (Claude Code: `/mcp`, select
+`plugin:prospecting:places`; Codex: `codex mcp login places`). If the `places_*` tools are available, use
 them for the whole workflow. The MCP connection uses the signed-in account;
 it does not need `VOYGR_API_KEY`. Do not send a key to the MCP server URL.
 If the tools are unavailable, use the API-key path below.
@@ -62,8 +62,8 @@ If the tools are unavailable, use the API-key path below.
 ## Qualified prospect shortlist
 
 Use this workflow when the user wants several fit conditions in addition to
-geography and category. Apply the money rules and the MCP or API-key steps
-below at every paid action.
+geography and category. Follow this skill's approval and cost rules at every
+paid action.
 
 1. Ask for the geography, candidate categories, fit criteria, and intended use.
    Separate conditions that search can filter from claims that need research.
