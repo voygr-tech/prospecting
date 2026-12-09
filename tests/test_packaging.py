@@ -63,7 +63,7 @@ class TestPluginPackaging(unittest.TestCase):
 
     def test_icon_copies_match(self):
         self.assertEqual((ROOT / "assets/icon.png").read_bytes(),
-                         (DIRECTORY_PLUGIN / "assets/icon.png").read_bytes())
+                         (DIRECTORY_PLUGIN / ".claude-plugin/icon.png").read_bytes())
 
     def test_directory_plugin_has_only_allowed_files(self):
         files = [p for p in DIRECTORY_PLUGIN.rglob("*") if p.is_file()]
