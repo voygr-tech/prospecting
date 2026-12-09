@@ -12,10 +12,13 @@ DIRECTORY_PLUGIN = ROOT / "plugins/prospecting"
 DIRECTORY_ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml",
                               ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
 DIRECTORY_REFUSED_NAMES = {"claude.md", "claude.local.md", "agents.md"}
+TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml"}
 
 
 def section(text, heading):
     """Return the body of a `## ` section, up to the next `## ` heading."""
+    text = text.replace("\r\n", "\n")
+    assert heading + "\n" in text, f"missing section {heading!r}"
     body = text.split(heading + "\n", 1)[1]
     match = re.search(r"^## ", body, re.MULTILINE)
     return body[:match.start()] if match else body
@@ -58,6 +61,10 @@ class TestPluginPackaging(unittest.TestCase):
         self.assertEqual(manifest["skills"], ["./skills/prospecting"])
         self.assertTrue((DIRECTORY_PLUGIN / manifest["icon"]).is_file())
 
+    def test_icon_copies_match(self):
+        self.assertEqual((ROOT / "assets/icon.png").read_bytes(),
+                         (DIRECTORY_PLUGIN / "assets/icon.png").read_bytes())
+
     def test_directory_plugin_has_only_allowed_files(self):
         files = [p for p in DIRECTORY_PLUGIN.rglob("*") if p.is_file()]
         self.assertTrue(files)
@@ -73,7 +80,7 @@ class TestPluginPackaging(unittest.TestCase):
         # this plugin authenticates through MCP browser sign-in only.
         pattern = re.compile(r"VOYGR_API_KEY|PLACECALL_API_KEY|X-API-Key|\$[A-Z_]{3,}|\bexport\s+[A-Z_]+=")
         for path in DIRECTORY_PLUGIN.rglob("*"):
-            if path.is_file() and path.suffix in {".md", ".json"}:
+            if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
                 with self.subTest(path=str(path.relative_to(DIRECTORY_PLUGIN))):
                     self.assertIsNone(pattern.search(path.read_text()))
 
@@ -83,8 +90,11 @@ class TestPluginPackaging(unittest.TestCase):
         root_steps = section(root, "## Connected plugin: MCP tools")
         root_steps = root_steps[root_steps.index("1. Use `places_areas`"):]
         self.assertEqual(section(plugin, "## Workflow").strip(), root_steps.strip())
-        self.assertEqual(section(plugin, "## Qualified prospect shortlist"),
-                         section(root, "## Qualified prospect shortlist"))
+        # The intro differs: the root skill points at its API-key money rules.
+        shortlist = "## Qualified prospect shortlist"
+        first_step = "1. Ask for the geography"
+        self.assertEqual(section(plugin, shortlist).split(first_step, 1)[1],
+                         section(root, shortlist).split(first_step, 1)[1])
         for field in ("name", "description"):
             with self.subTest(field=field):
                 line = re.compile(rf"^{field}: .*$", re.MULTILINE)

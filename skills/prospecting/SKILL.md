@@ -62,8 +62,8 @@ If the tools are unavailable, use the API-key path below.
 ## Qualified prospect shortlist
 
 Use this workflow when the user wants several fit conditions in addition to
-geography and category. Follow this skill's approval and cost rules at every
-paid action.
+geography and category. Apply the money rules and the MCP or API-key steps
+below at every paid action.
 
 1. Ask for the geography, candidate categories, fit criteria, and intended use.
    Separate conditions that search can filter from claims that need research.
