@@ -8,7 +8,7 @@
   "license": "MIT",
   "privacyPolicyUrl": "https://voygr.tech/privacy-policy/",
   "keywords": ["prospecting","leads","lead-generation","enrichment","local-business","places","owners","b2b"],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "skills": ["./skills/prospecting"],
   "mcpServers": {
     "places": {
