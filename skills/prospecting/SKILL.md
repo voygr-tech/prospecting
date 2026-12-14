@@ -4,7 +4,7 @@ description: Use when finding US local businesses by city or category, building 
 license: MIT
 compatibility: Uses Prospecting MCP tools with browser sign-in when connected. Otherwise needs curl and outbound HTTPS to api.voygr.tech; CSV import posts the file to a presigned upload URL. Send VOYGR_API_KEY only to api.voygr.tech. US places only.
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
   author: voygr-tech
   openclaw:
     primaryEnv: VOYGR_API_KEY

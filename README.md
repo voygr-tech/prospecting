@@ -32,8 +32,8 @@ Run inside Claude Code:
 Choose user scope if prompted. Run `/mcp`, select `plugin:prospecting:places`, and sign in.
 The skill answers to `/prospecting:prospecting`.
 
-The Claude plugin lives in `plugins/prospecting/`, the folder submitted to the
-Claude plugin directory. It uses the MCP server and browser sign-in only. To
+The Claude plugin lives in `plugins/prospecting/`. The Claude plugin directory
+reads a copy of that folder from the `claude-directory` branch. It uses the MCP server and browser sign-in only. To
 use an API key instead, see
 [Skill only, with an API key](#skill-only-with-an-api-key).
 

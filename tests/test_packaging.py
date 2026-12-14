@@ -63,7 +63,7 @@ class TestPluginPackaging(unittest.TestCase):
 
     def test_icon_copies_match(self):
         self.assertEqual((ROOT / "assets/icon.png").read_bytes(),
-                         (DIRECTORY_PLUGIN / "assets/icon.png").read_bytes())
+                         (DIRECTORY_PLUGIN / ".claude-plugin/icon.png").read_bytes())
 
     def test_directory_plugin_has_only_allowed_files(self):
         files = [p for p in DIRECTORY_PLUGIN.rglob("*") if p.is_file()]
@@ -83,6 +83,17 @@ class TestPluginPackaging(unittest.TestCase):
             if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
                 with self.subTest(path=str(path.relative_to(DIRECTORY_PLUGIN))):
                     self.assertIsNone(pattern.search(path.read_text()))
+
+    def test_directory_readme_states_data_and_model_disclosures(self):
+        # The directory refuses listings that return named people's contacts
+        # without sources, legal basis and opt-out, or that do not say which
+        # other AI model writes the answers.
+        readme = (DIRECTORY_PLUGIN / "README.md").read_text()
+        for item in ("publicly available sources", "legitimate interest",
+                     "support@voygr.tech", "privacy-policy", "third-party AI models",
+                     "currently run by"):
+            with self.subTest(item=item):
+                self.assertIn(item, readme)
 
     def test_directory_skill_matches_root_mcp_workflow(self):
         root = (ROOT / "skills/prospecting/SKILL.md").read_text()

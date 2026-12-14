@@ -22,3 +22,20 @@ available. Otherwise, with the root skill only, use `VOYGR_API_KEY` (or
 `PLACECALL_API_KEY`, the same account key) with the API-key workflow. Get the
 user's OK before any paid step. Quote the maximum cost when the connected tool
 provides one.
+
+## Claude plugin directory release
+
+The Claude plugin directory reads the root of the `claude-directory` branch.
+That branch is generated from `plugins/prospecting/` on `main`; do not edit or
+commit to it by hand. After a plugin change merges to `main`, regenerate and
+push it:
+
+```sh
+git fetch origin
+git subtree split --prefix=plugins/prospecting origin/main -b claude-directory-split
+git push origin claude-directory-split:claude-directory
+git branch -D claude-directory-split
+```
+
+The push is a fast-forward. The directory scans the new commit as a new
+version.
