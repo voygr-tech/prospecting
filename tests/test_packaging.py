@@ -84,6 +84,24 @@ class TestPluginPackaging(unittest.TestCase):
                 with self.subTest(path=str(path.relative_to(DIRECTORY_PLUGIN))):
                     self.assertIsNone(pattern.search(path.read_text()))
 
+    def test_directory_plugin_text_has_no_commands_or_web_addresses(self):
+        # The directory refuses commands, install steps and web addresses in
+        # plugin text. Web addresses may stay in the top-level README and in
+        # link fields of plugin.json; install steps and commands may not.
+        address = re.compile(r"https?://|www\.|\b[\w.-]+@[\w-]+\.\w+|\b[\w-]+\.(?:tech|com|dev|io|net|org)\b")
+        command = re.compile(r"(?<![\w`])/(?:mcp|plugin)\b|\binstall|\bdownload|\bnpm\b|\bcurl\b|\$[A-Z_]{2,}|\.json\b|```", re.IGNORECASE)
+        skill = (DIRECTORY_PLUGIN / "skills/prospecting/SKILL.md").read_text()
+        readme = (DIRECTORY_PLUGIN / "README.md").read_text()
+        manifest = json.loads((DIRECTORY_PLUGIN / ".claude-plugin/plugin.json").read_text())
+        with self.subTest(file="SKILL.md"):
+            self.assertIsNone(address.search(skill))
+            self.assertIsNone(command.search(skill))
+        with self.subTest(file="README.md"):
+            self.assertIsNone(command.search(readme))
+        with self.subTest(file="plugin.json description"):
+            self.assertIsNone(address.search(manifest["description"]))
+            self.assertIsNone(command.search(manifest["description"]))
+
     def test_directory_readme_states_data_and_model_disclosures(self):
         # The directory refuses listings that return named people's contacts
         # without sources, legal basis and opt-out, or that do not say which

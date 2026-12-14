@@ -3,24 +3,14 @@
 Find US local businesses by city and category and build lead lists with
 owners, contacts, open/closed status and hours. 16M+ US places.
 
-The plugin adds the `prospecting` skill and connects the Prospecting MCP
-server at `https://api.voygr.tech/places/mcp`. The server uses your VOYGR
-account and credit balance. You sign in once in your browser and do not need
-an API key.
+The plugin adds the `prospecting` skill and connects the VOYGR Prospecting
+MCP server. The server uses your VOYGR account and credit balance. You sign
+in once in your browser and do not need an API key.
 
-## Install
+## Getting started
 
-Install VOYGR Prospecting from the Claude plugin directory, or run this in
-Claude Code:
-
-```
-/plugin marketplace add voygr-tech/prospecting
-/plugin install prospecting@prospecting
-```
-
-Then sign in. In Claude Code, run `/mcp`, select `plugin:prospecting:places`,
-and sign in with your VOYGR account. If you have no account, sign up at
-https://app.voygr.tech.
+Sign in to your VOYGR account in your browser when the plugin's connector
+asks. If you have no account, create one at https://app.voygr.tech.
 
 ## Try it
 
@@ -65,7 +55,7 @@ These models are currently run by Google.
 ## Other clients
 
 Setup for Codex, Claude Chat, ChatGPT and other MCP clients is in the
-[repository README](https://github.com/voygr-tech/prospecting#readme).
+[project page](https://github.com/voygr-tech/prospecting#readme).
 
 ## License
 
