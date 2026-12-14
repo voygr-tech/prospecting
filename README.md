@@ -1,5 +1,7 @@
 # VOYGR Prospecting
 
+[![VOYGR Prospecting MCP connector](https://glama.ai/mcp/connectors/io.github.voygr-tech/prospecting/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.voygr-tech/prospecting)
+
 Find US local businesses by city and category and build lead lists with owners, contacts, open/closed status and hours. 16M+ US places.
 
 Enrich your US business lists with owners and key people with email and phone,
