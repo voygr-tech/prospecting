@@ -1,7 +1,8 @@
 {
   "name": "prospecting",
-  "description": "Find US local businesses by city and category and build lead lists with owners, contacts, open/closed status and hours. 16M+ US places. Completed lookups can be charged even without an answer. Sign in on first use.",
-  "version": "0.2.6",
+  "displayName": "VOYGR Prospecting",
+  "description": "Sales prospecting and account research for US local businesses: describe your ideal customer in plain English, and Claude finds matching businesses from 16M+ places, then researches each one with your own questions, such as whether it offers outdoor seating, delivery or online booking. Adds the owner and key people with business emails and phones, so you can qualify prospects and export a CSV for outreach or your CRM. Public sources only; anyone listed can ask to be removed.",
+  "version": "0.2.7",
   "author": { "name": "VOYGR", "url": "https://voygr.tech" },
   "homepage": "https://github.com/voygr-tech/prospecting",
   "repository": "https://github.com/voygr-tech/prospecting",

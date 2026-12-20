@@ -4,7 +4,7 @@ description: Use when finding US local businesses by city or category, building 
 license: MIT
 compatibility: Uses the Prospecting MCP tools that this plugin connects, after browser sign-in. US places only.
 metadata:
-  version: "0.2.6"
+  version: "0.2.7"
   author: voygr-tech
 ---
 
